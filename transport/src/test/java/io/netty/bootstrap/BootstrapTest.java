@@ -337,6 +337,8 @@ public class BootstrapTest {
         // Should fail with the UnknownHostException.
         assertThat(connectFuture.await(10000), is(true));
         assertThat(connectFuture.cause(), is(instanceOf(UnknownHostException.class)));
+        // The channel is closed asynchronously after the connect future fails; wait for it to avoid a race.
+        assertThat(connectFuture.channel().closeFuture().await(10000), is(true));
         assertThat(connectFuture.channel().isOpen(), is(false));
     }
 
